@@ -27,10 +27,9 @@ describe('Invoice API', () => {
       await redisClient.flushAll();
     }
 
-    // Create test merchant
     await Merchant.create({
       merchantId,
-      feePercent: 0.025, // 2.5% fee
+      feePercent: 0.025,
       secretKey,
     });
   });
@@ -49,7 +48,7 @@ describe('Invoice API', () => {
       expect(response.body).toHaveProperty('invoiceId');
       expect(response.body.amount).toBe('100.00');
       expect(response.body.currency).toBe('USD');
-      expect(response.body.fee).toBe('2.50'); // 100 * 0.025 = 2.50
+      expect(response.body.fee).toBe('2.50');
       expect(response.body.amountToReceive).toBe('97.50');
       expect(response.body.status).toBe('pending');
 
@@ -94,7 +93,7 @@ describe('Invoice API', () => {
         });
 
       expect(response.status).toBe(201);
-      expect(response.body.fee).toBe('25'); // 1000 * 0.025 = 25
+      expect(response.body.fee).toBe('25');
       expect(response.body.amountToReceive).toBe('975');
     });
 
@@ -102,7 +101,7 @@ describe('Invoice API', () => {
       const response = await request(app)
         .post('/invoice')
         .send({
-          amount: '10.05', // 10.05 * 0.025 = 0.25125 => 0.25
+          amount: '10.05',
           currency: 'USD',
           merchantId,
         });

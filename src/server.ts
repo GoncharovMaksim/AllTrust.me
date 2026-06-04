@@ -9,7 +9,6 @@ async function startServer() {
     await connectRedis();
 
     const server = app.listen(PORT, () => {
-      // Clean startup log
     });
 
     const shutdown = async () => {

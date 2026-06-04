@@ -94,7 +94,7 @@ describe('Webhook API', () => {
 
   it('should reject expired request (timestamp difference too large)', async () => {
     const payload = JSON.stringify({ invoiceId, status: 'paid' });
-    const timestamp = (Math.floor(Date.now() / 1000) - 600).toString(); // 10 minutes ago
+    const timestamp = (Math.floor(Date.now() / 1000) - 600).toString();
     const nonce = crypto.randomUUID();
     const signature = signPayload(payload, secretKey);
 
@@ -116,7 +116,6 @@ describe('Webhook API', () => {
     const nonce = crypto.randomUUID();
     const signature = signPayload(payload, secretKey);
 
-    // First request
     const response1 = await request(app)
       .post('/webhook')
       .set('X-Signature', signature)
@@ -126,7 +125,6 @@ describe('Webhook API', () => {
       .send(payload);
     expect(response1.status).toBe(200);
 
-    // Replayed request with the same nonce
     const response2 = await request(app)
       .post('/webhook')
       .set('X-Signature', signature)
@@ -145,7 +143,6 @@ describe('Webhook API', () => {
     const nonce1 = crypto.randomUUID();
     const signature1 = signPayload(payload, secretKey);
 
-    // Delivery 1
     const res1 = await request(app)
       .post('/webhook')
       .set('X-Signature', signature1)
@@ -156,7 +153,6 @@ describe('Webhook API', () => {
     expect(res1.status).toBe(200);
     expect(res1.body.processed).toBe(true);
 
-    // Delivery 2 (different nonce & timestamp, but same invoice state paid)
     const timestamp2 = (Math.floor(Date.now() / 1000) + 1).toString();
     const nonce2 = crypto.randomUUID();
     const signature2 = signPayload(payload, secretKey);
@@ -170,7 +166,7 @@ describe('Webhook API', () => {
       .send(payload);
 
     expect(res2.status).toBe(200);
-    expect(res2.body.processed).toBe(false); // already paid
+    expect(res2.body.processed).toBe(false);
     expect(res2.body.status).toBe('paid');
   });
 
@@ -178,7 +174,6 @@ describe('Webhook API', () => {
     const payload = JSON.stringify({ invoiceId, status: 'paid' });
     const timestamp = Math.floor(Date.now() / 1000).toString();
 
-    // Send 5 webhook requests in parallel, each with unique nonce
     const requests = Array.from({ length: 5 }).map(() => {
       const nonce = crypto.randomUUID();
       const signature = signPayload(payload, secretKey);
@@ -193,7 +188,6 @@ describe('Webhook API', () => {
 
     const responses = await Promise.all(requests);
 
-    // Verify how they were processed
     const successProcessed = responses.filter(
       (r) => r.status === 200 && r.body.processed === true
     );
@@ -202,12 +196,7 @@ describe('Webhook API', () => {
     );
     const lockedRequests = responses.filter((r) => r.status === 423);
 
-    // Exactly one request should have successfully moved the status to 'paid'
     expect(successProcessed.length).toBe(1);
-    
-    // The other requests should either have returned:
-    // - 423 (Locked) due to the Redis lock
-    // - 200 with processed: false (if they hit the DB check after the lock of the first one was released)
     expect(successProcessed.length + successAlreadyProcessed.length + lockedRequests.length).toBe(5);
 
     const finalInvoice = await Invoice.findOne({ invoiceId });

@@ -12,7 +12,6 @@ export const redisClient = createClient({
 });
 
 redisClient.on('error', (err) => {
-  // Silent or log error
 });
 
 export async function connectDB() {

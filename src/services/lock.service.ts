@@ -3,7 +3,7 @@ import { redisClient } from '../config/db.js';
 export class LockService {
   public static async acquire(key: string, ttlMs: number = 5000): Promise<string | null> {
     if (!redisClient.isOpen) {
-      return 'noop-token'; // Graceful fallback if Redis is not connected (e.g. in single-process test environment without Redis mock)
+      return 'noop-token';
     }
     const token = Math.random().toString(36).substring(2) + Date.now();
     try {

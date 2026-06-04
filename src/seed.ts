@@ -3,7 +3,7 @@ import { Merchant } from './models/merchant.js';
 
 const SEED_MERCHANT = {
   merchantId: 'merchant_test_123',
-  feePercent: 0.025, // 2.5% fee
+  feePercent: 0.025,
   secretKey: 'merchant_secret_hash_abc_123',
 };
 

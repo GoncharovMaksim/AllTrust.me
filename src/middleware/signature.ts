@@ -43,21 +43,18 @@ export async function validateWebhookSignature(
   }
 
   const now = Math.floor(Date.now() / 1000);
-  // Support both seconds and milliseconds timestamps
   const timestampInSeconds = timestamp > 9999999999 ? Math.floor(timestamp / 1000) : timestamp;
 
   if (Math.abs(now - timestampInSeconds) > WINDOW_SECONDS) {
     return res.status(400).json({ error: 'Request expired (timestamp out of window)' });
   }
 
-  // Check nonce uniqueness in Redis
   if (redisClient.isOpen) {
     const nonceKey = `nonce:${nonce}`;
     const isUsed = await redisClient.get(nonceKey);
     if (isUsed) {
       return res.status(400).json({ error: 'Duplicate request (nonce already processed)' });
     }
-    // Store nonce with expiration equal to the validity window
     await redisClient.set(nonceKey, '1', { EX: WINDOW_SECONDS });
   }
 
@@ -85,7 +82,6 @@ export async function validateWebhookSignature(
     return res.status(401).json({ error: 'Invalid signature' });
   }
 
-  // Attach invoice to request to avoid querying it again in the controller
   req.invoice = invoice;
   next();
 }
